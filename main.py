@@ -192,6 +192,17 @@ def heart(cx, cy, s, color):
     paint(inside, cx - s, cy - s, cx + s, cy + s, color)
 
 
+def sparkle(cx, cy, s, color, alpha=0.9):
+    """A tiny four-point star: two thin diamonds crossed, for a warm
+    indie-game twinkle. Reads even when the picture is shrunk to an icon."""
+    def diamond(w, h):
+        return lambda x, y: (abs(x - cx) / w + abs(y - cy) / h) <= 1.0
+    paint(diamond(s, s * 0.28), cx - s - 2, cy - s - 2,
+          cx + s + 2, cy + s + 2, color, alpha)
+    paint(diamond(s * 0.28, s), cx - s - 2, cy - s - 2,
+          cx + s + 2, cy + s + 2, color, alpha)
+
+
 def coffee_bean(cx, cy, rx, ry, color):
     paint(ellipse(cx, cy, rx, ry), cx - rx - 2, cy - ry - 2,
           cx + rx + 2, cy + ry + 2, color)
@@ -232,6 +243,10 @@ def decorations():
     heart(200, 220, 30, HEART)
     heart(830, 250, 24, HEART)
     heart(868, 180, 16, HEART)
+    # Warm sparkles: small twinkles that keep the scene lively at icon size.
+    sparkle(268, 300, 14, (255, 214, 107))
+    sparkle(766, 268, 11, (255, 214, 107))
+    sparkle(846, 560, 9, (255, 214, 107), alpha=0.8)
     # Coffee beans resting near the bottom corners.
     coffee_bean(180, 830, 34, 22, BEAN)
     coffee_bean(852, 812, 30, 20, BEAN)
@@ -263,6 +278,13 @@ def robot():
     # Soft light on the upper-left of the body.
     paint(ellipse(452, 420, 92, 58), 356, 358, 548, 482,
           BODY_LIGHT, alpha=0.35)
+    # Warm rim light along the top-right edge of the capsule, so the body
+    # has a confident highlight and the round form reads at icon size.
+    stroke_polyline(arc_points(512, 540, 138, -72, 18, n=26), 7.0,
+                    BODY_LIGHT, alpha=0.55)
+    # Gentle grounding shade at the bottom of the capsule.
+    paint(ellipse(512, 724, 130, 34), 378, 686, 646, 762,
+          BODY_DARK, alpha=0.16)
 
     # Feet peeking out under the capsule.
     for fx in (452, 572):
@@ -299,6 +321,10 @@ def robot():
     paint(rrect(436, 618, 588, 742, 26), 434, 616, 590, 744, CUP)
     paint(lambda x, y: 436 <= x <= 588 and 668 <= y <= 700,
           434, 666, 590, 702, CUP_BAND)
+    # Glossy highlight stripe down the left side of the mug, so the cup
+    # reads as ceramic rather than flat paper.
+    paint(ellipse(462, 682, 10, 44), 450, 636, 474, 728,
+          (255, 255, 255), alpha=0.35)
     paint_ring(sdf_rrect(436, 618, 588, 742, 26), 0.0, 3.0,
                430, 612, 594, 748, OUTLINE)
     # Handle (hole shows the body colour behind it).
@@ -319,11 +345,12 @@ def robot():
                1.0, 2.5, 432, 600, 592, 640, OUTLINE)
 
     # Curling steam above the cup, arcing outward so it never crosses
-    # the smile or the chest heart.
-    steam1 = bezier((478, 610), (440, 566), (470, 508), n=22)
-    steam2 = bezier((546, 610), (584, 566), (554, 508), n=22)
-    stroke_polyline(steam1, 4.5, (255, 255, 255), alpha=0.5)
-    stroke_polyline(steam2, 4.5, (255, 255, 255), alpha=0.5)
+    # the smile or the chest heart. The curls stay clear of the face:
+    # their tips sit at y=500, outside the smile arc's sweep.
+    steam1 = bezier((478, 610), (440, 566), (470, 500), n=22)
+    steam2 = bezier((546, 610), (584, 566), (554, 500), n=22)
+    stroke_polyline(steam1, 5.0, (255, 255, 255), alpha=0.5)
+    stroke_polyline(steam2, 5.0, (255, 255, 255), alpha=0.5)
 
 
 def write_png(path, width, height, data):
